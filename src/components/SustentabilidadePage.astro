@@ -10,16 +10,14 @@ const L = (p) => link(lang, p);
 <Base lang={lang} title={d.metaTitle} description={d.metaDesc}>
 
 <section class="sus-block">
-  <div class="sus-inner">
-    <div class="sus-img">
-      <img src="/img/sustentabilidade.jpg" alt="" loading="lazy" />
-    </div>
-    <div class="sus-text">
-      <div class="lg-eyebrow">{d.eyebrow}</div>
-      <h1 set:html={d.titulo} />
-      {d.paragrafos.map((p) => <p>{p}</p>)}
-      <a href={L('/cuidado-fragrancia')} class="sus-cta">{d.cta}</a>
-    </div>
+  <figure class="sus-img">
+    <img src="/img/sustentabilidade.jpg" alt="" width="1000" height="565" />
+  </figure>
+  <div class="sus-text">
+    <div class="lg-eyebrow">{d.eyebrow}</div>
+    <h1 set:html={d.titulo} />
+    {d.paragrafos.map((p) => <p>{p}</p>)}
+    <a href={L('/cuidado-fragrancia')} class="sus-cta">{d.cta}</a>
   </div>
 </section>
 
@@ -28,21 +26,20 @@ const L = (p) => link(lang, p);
 <style>
 .sus-block {
   background: #F4F1EA;
-  padding: 140px 40px 100px;
+  padding: 120px 40px 100px;
 }
-.sus-inner {
-  max-width: 1000px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 64px;
-  align-items: center;
-}
+/* Banda panorâmica: limitada a 1000px, a largura real da foto, para não perder nitidez */
 .sus-img {
-  aspect-ratio: 1000/565;
+  max-width: 1000px;
+  margin: 0 auto 72px;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
 }
-.sus-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sus-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; display: block; }
+.sus-text {
+  max-width: 640px;
+  margin: 0 auto;
+}
 .lg-eyebrow {
   font-size: 10px;
   letter-spacing: 5px;
@@ -79,8 +76,9 @@ const L = (p) => link(lang, p);
 .sus-cta:hover { color: #A85738; border-color: #A85738; }
 
 @media (max-width: 760px) {
-  .sus-block { padding: 88px 24px 64px; }
-  .sus-inner { grid-template-columns: 1fr; gap: 32px; }
+  .sus-block { padding: 88px 0 64px; }
+  .sus-img { aspect-ratio: 4 / 3; margin-bottom: 40px; }
+  .sus-text { padding: 0 24px; }
   .sus-text h1 { font-size: 28px; }
 }
 </style>
