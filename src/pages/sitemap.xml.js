@@ -27,6 +27,7 @@ export function GET() {
     const rota = rotaDe(ficheiro);
     if (rota.includes('[')) continue; // rotas dinâmicas tratadas à parte
     if (rota.endsWith('/obrigado')) continue; // página pós-compra, fora do índice
+    if (rota.endsWith('/cartao')) continue; // cartão digital (QR/NFC), fora do índice
     rotas.add(rota);
   }
 

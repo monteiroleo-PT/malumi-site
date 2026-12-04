@@ -1,0 +1,242 @@
+---
+// Cartão digital da Malumi (destino do QR dos flyers, do Linktree e do NFC).
+// Página autónoma: sem cabeçalho nem rodapé do site, pensada para telemóvel.
+import { textos, link } from '../i18n/textos.js';
+import { velas, fotoDe } from '../data/velas.js';
+
+const { lang = 'pt' } = Astro.props;
+const t = textos[lang === 'en' ? 'en' : 'pt'].cartao;
+const L = (p) => link(lang, p);
+
+// Número da Malumi em formato internacional, só dígitos (ex.: '351912345678').
+// Enquanto estiver vazio, os botões WhatsApp e Ligar não aparecem.
+const TELEFONE = '351965417919';
+
+const waUrl = TELEFONE ? `https://wa.me/${TELEFONE}?text=${encodeURIComponent(t.whatsappMsg)}` : null;
+const telUrl = TELEFONE ? `tel:+${TELEFONE}` : null;
+
+const ptPath = '/cartao/';
+const enPath = '/en/cartao/';
+const canonical = `https://malumi.pt${lang === 'en' ? enPath : ptPath}`;
+const altHref = lang === 'en' ? ptPath : enPath;
+const ogImage = 'https://malumi.pt/img/og/malumi.jpg';
+
+// Montra: as 6 velas com foto, nome e preço, cada uma abre a página do produto.
+const montra = velas.map((v) => ({ nome: v.name, preco: v.price, foto: fotoDe(v.slug), gradient: v.gradient, href: L(`/product/${v.slug}`) }));
+const velasBtn = { href: L('/shop'), titulo: t.velas, sub: t.velasSub, icone: 'vela' };
+
+const acoes = [
+  waUrl && { href: waUrl, titulo: t.whatsapp, sub: t.whatsappSub, icone: 'wa', destaque: true, externo: true },
+  telUrl && { href: telUrl, titulo: t.ligar, sub: '+' + TELEFONE.replace(/^351(\d{3})(\d{3})(\d{3})$/, '351 $1 $2 $3'), icone: 'tel' },
+  { href: L('/by'), titulo: t.by, sub: t.bySub, icone: 'by' },
+  { href: 'mailto:info@malumi.pt', titulo: t.email, sub: 'info@malumi.pt', icone: 'mail' },
+  { href: 'https://www.instagram.com/malumi.pt/', titulo: t.instagram, sub: '@malumi.pt', icone: 'ig', externo: true },
+  { href: L('/'), titulo: t.site, sub: 'malumi.pt', icone: 'site' },
+].filter(Boolean);
+---
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'pt-PT'}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{t.metaTitle}</title>
+  <meta name="description" content={t.metaDesc} />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#1B2A39" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="pt-PT" href={`https://malumi.pt${ptPath}`} />
+  <link rel="alternate" hreflang="en" href={`https://malumi.pt${enPath}`} />
+  <link rel="alternate" hreflang="x-default" href={`https://malumi.pt${ptPath}`} />
+  <meta property="og:site_name" content="Malumi" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={t.metaTitle} />
+  <meta property="og:description" content={t.metaDesc} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'pt_PT'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,200;0,300;0,400;1,200;1,300&display=swap" />
+</head>
+<body>
+  <main class="cartao">
+    <a class="idioma" href={altHref} hreflang={lang === 'en' ? 'pt-PT' : 'en'}>{lang === 'en' ? 'PT' : 'EN'}</a>
+
+    <header class="topo">
+      <img class="marca" src="/img/malumi-wordmark-blue.png" alt="Malumi" width="600" height="175" />
+      <div class="eyebrow">{t.eyebrow}</div>
+      <p class="tagline">{t.tagline}</p>
+      <p class="descricao">{t.descricao}</p>
+    </header>
+
+    <section class="montra" aria-label={t.velasEyebrow}>
+      <div class="eyebrow">{t.velasEyebrow}</div>
+      <div class="grelha">
+        {montra.map((m) => (
+          <a class="peca" href={m.href}>
+            <span class="peca-foto" style={`background:${m.gradient}`}>
+              {m.foto && <img src={m.foto} alt={m.nome} loading="lazy" width="300" height="300" />}
+            </span>
+            <span class="peca-nome">{m.nome}</span>
+            <span class="peca-preco">{m.preco}</span>
+          </a>
+        ))}
+      </div>
+      <a class="acao destaque" href={velasBtn.href}>
+        <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10h10v10H7z"/><path d="M12 10V7"/><path d="M12 3.5c1 1.2 1.3 2 0 3.5-1.3-1.5-1-2.3 0-3.5Z"/></svg></span>
+        <span class="texto"><span class="titulo">{velasBtn.titulo}</span><span class="sub">{velasBtn.sub}</span></span>
+        <span class="seta" aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <nav class="acoes" aria-label="Malumi">
+      {acoes.map((a) => (
+        <a class:list={['acao', { destaque: a.destaque }]} href={a.href} {...(a.externo ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span class="icone" aria-hidden="true">
+            {a.icone === 'wa' && <svg viewBox="0 0 24 24"><path d="M20 11.6A8.3 8.3 0 0 1 7.7 18.9L4 20l1.1-3.6A8.3 8.3 0 1 1 20 11.6Z"/><path d="M9 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.6c0 .2 0 .4-.1.5l-.5.6c-.1.1-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.4.1.5 0l.6-.7c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.3.3.5 0 .6-.3 1.3-.9 1.6-.6.3-1.4.4-3.1-.3-1.8-.8-3.4-2.6-3.9-3.6-.6-1-.5-2.1.3-3.6Z"/></svg>}
+            {a.icone === 'tel' && <svg viewBox="0 0 24 24"><path d="M5 4h3.5l1.6 4-2.2 1.4a11 11 0 0 0 6.7 6.7l1.4-2.2 4 1.6V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg>}
+            {a.icone === 'vela' && <svg viewBox="0 0 24 24"><path d="M7 10h10v10H7z"/><path d="M12 10V7"/><path d="M12 3.5c1 1.2 1.3 2 0 3.5-1.3-1.5-1-2.3 0-3.5Z"/></svg>}
+            {a.icone === 'by' && <svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/><path d="M3 20h18"/></svg>}
+            {a.icone === 'mail' && <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="m4 6 8 6.5L20 6"/></svg>}
+            {a.icone === 'ig' && <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>}
+            {a.icone === 'site' && <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.4 5.2 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.2-3.4-8.5s1-6.1 3.4-8.5Z"/></svg>}
+          </span>
+          <span class="texto">
+            <span class="titulo">{a.titulo}</span>
+            <span class="sub">{a.sub}</span>
+          </span>
+          <span class="seta" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="utilidades">
+      <button type="button" class="util" id="btn-qr">{t.mostrarQr}</button>
+      <button type="button" class="util" id="btn-partilhar" data-url={canonical} data-titulo="Malumi" data-copiado={t.copiado}>{t.partilhar}</button>
+    </div>
+
+    <footer class="rodape">
+      <span>{t.rodape}</span>
+    </footer>
+  </main>
+
+  <dialog id="qr" class="qr">
+    <img src="/img/cartao-qr.svg" alt="QR malumi.pt/cartao" width="240" height="240" />
+    <p>{t.qrNota}</p>
+    <form method="dialog"><button class="util">{t.fecharQr}</button></form>
+  </dialog>
+
+  <script is:inline>
+    (function () {
+      var qr = document.getElementById('qr');
+      document.getElementById('btn-qr').addEventListener('click', function () {
+        if (qr.showModal) qr.showModal(); else qr.setAttribute('open', '');
+      });
+      var b = document.getElementById('btn-partilhar');
+      b.addEventListener('click', function () {
+        var url = b.dataset.url;
+        if (navigator.share) { navigator.share({ title: b.dataset.titulo, url: url }).catch(function () {}); return; }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () {
+            var o = b.textContent; b.textContent = b.dataset.copiado;
+            setTimeout(function () { b.textContent = o; }, 1800);
+          });
+        }
+      });
+    })();
+  </script>
+
+  <style is:global>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-weight: 200;
+      background: #F4F1EA;
+      color: #2A2A2A;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+  </style>
+  <style>
+    .cartao {
+      position: relative;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 56px 24px calc(40px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .idioma {
+      position: absolute; top: 20px; right: 24px;
+      font-size: 11px; letter-spacing: 3px; font-weight: 300; color: #5F5E5A;
+      padding: 6px 0;
+    }
+    .topo { text-align: center; margin-bottom: 40px; }
+    .marca { width: 168px; height: auto; display: block; margin: 0 auto 26px; }
+    .eyebrow { font-size: 10px; letter-spacing: 4px; color: #A85738; font-weight: 400; margin-bottom: 18px; }
+    .tagline { font-size: 24px; font-weight: 300; font-style: italic; color: #1B2A39; margin: 0 0 10px; line-height: 1.25; }
+    .descricao { font-size: 15px; color: #5F5E5A; margin: 0; }
+
+    .montra { margin-bottom: 36px; }
+    .montra .eyebrow { text-align: center; }
+    .grelha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin-bottom: 14px; }
+    .peca { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .peca-foto { display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; margin-bottom: 8px; }
+    .peca-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+    .peca:hover .peca-foto img { transform: scale(1.04); }
+    .peca-nome { font-size: 14px; font-weight: 400; color: #1B2A39; }
+    .peca-preco { font-size: 12px; color: #6B6B6B; margin-top: 1px; }
+    .acoes { display: flex; flex-direction: column; gap: 10px; }
+    .acao {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 18px;
+      background: #FFFFFF;
+      border: 0.5px solid #D8D2C8;
+      transition: border-color .25s, background .25s;
+    }
+    .acao:hover { border-color: #1B2A39; }
+    .acao.destaque { background: #1B2A39; border-color: #1B2A39; color: #F4F1EA; }
+    .acao.destaque .titulo { color: #F4F1EA; }
+    .acao.destaque .sub { color: #D8D2C8; }
+    .acao.destaque .icone svg { stroke: #F4F1EA; }
+    .icone { flex: 0 0 26px; display: flex; }
+    .icone svg { width: 24px; height: 24px; fill: none; stroke: #1B2A39; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+    .texto { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .titulo { font-size: 15px; font-weight: 400; color: #1B2A39; }
+    .sub { font-size: 13px; color: #6B6B6B; margin-top: 2px; }
+    .seta { font-size: 14px; color: #8F9491; }
+    .acao.destaque .seta { color: #D8D2C8; }
+
+    .utilidades { display: flex; gap: 10px; margin-top: 24px; }
+    .util {
+      flex: 1;
+      font: inherit; font-size: 11px; letter-spacing: 3px; font-weight: 400; text-transform: uppercase;
+      padding: 14px 10px;
+      background: transparent; color: #1B2A39;
+      border: 0.5px solid #1B2A39;
+      cursor: pointer;
+    }
+    .util:hover { background: #1B2A39; color: #F4F1EA; }
+
+    .rodape {
+      margin-top: auto; padding-top: 48px;
+      text-align: center; font-size: 11px; letter-spacing: 3px; color: #8F9491; text-transform: uppercase;
+    }
+
+    .qr {
+      border: 0; padding: 32px 28px; max-width: 320px; text-align: center;
+      background: #F4F1EA; color: #2A2A2A;
+    }
+    .qr::backdrop { background: rgba(27, 42, 57, .6); }
+    .qr img { width: 240px; height: 240px; display: block; margin: 0 auto 16px; }
+    .qr p { font-size: 14px; color: #5F5E5A; margin: 0 0 20px; }
+    .qr .util { width: 100%; }
+  </style>
+</body>
+</html>
