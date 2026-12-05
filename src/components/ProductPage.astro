@@ -383,7 +383,9 @@ const jsonLd = {
   max-width: 100%;
   background: #FAF7F0;
 }
-.p-section-alt > :global(*) {
+/* .p-section duplicado sobe a especificidade: sem isto, o margin: 0 de
+   .p-quote e .p-section-text anulava a centragem e o texto encostava à esquerda */
+.p-section.p-section-alt > :global(*) {
   max-width: 720px;
   margin-left: auto;
   margin-right: auto;
